@@ -43,6 +43,9 @@ namespace Clippy.Core.ViewModels
         [NotifyCanExecuteChangedFor(nameof(SendPromptCommand))]
         private bool isVoiceInputBusy;
 
+        [ObservableProperty]
+        private bool isThinking;
+
         public int ConversationRevision { get; private set; }
 
 		[ObservableProperty]
@@ -98,6 +101,7 @@ namespace Clippy.Core.ViewModels
                     if (CurrentScreenshot != null) userVM.MessageText += "\n📷 Скриншот";
                     CurrentScreenshot = null;
 					CurrentText = "";
+                    IsThinking = true;
 					await Task.Delay(300);
 
                     var assistantMessage = new Message(Role.Assistant, "");
@@ -111,6 +115,8 @@ namespace Clippy.Core.ViewModels
 						await foreach (var chunk in ChatService.StreamChatAsync(Messages, cancellationToken))
                         {
                             responseText.Append(chunk);
+                            if (IsThinking && !string.IsNullOrWhiteSpace(chunk))
+                                IsThinking = false;
 							messageVM?.AddStreamText(chunk);
                         }
 					}
@@ -136,6 +142,10 @@ namespace Clippy.Core.ViewModels
 			{
 				Debug.WriteLine(e.Message);
 			}
+            finally
+            {
+                IsThinking = false;
+            }
 		}
 
 		[RelayCommand]

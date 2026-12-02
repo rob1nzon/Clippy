@@ -73,6 +73,7 @@ namespace Clippy
         {
             this.InitializeComponent();
             mascotAnimation = new MascotAnimator(ClippyArtwork, ClippyButton, () => Settings.AnimateClippy);
+            mascotAnimation.SetThinking(Clippy.IsThinking);
             AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "Clippy", "Clippy.ico"));
             m = new(this);
             unsafe
@@ -289,6 +290,8 @@ namespace Clippy
 
         private void ClippyChanged(object sender, PropertyChangedEventArgs e)
         {
+            if (e.PropertyName == nameof(Clippy.IsThinking))
+                mascotAnimation.SetThinking(Clippy.IsThinking);
             if (e.PropertyName == nameof(Clippy.CurrentScreenshot) && Clippy.CurrentScreenshot == null)
             {
                 ScreenshotPreview.Source = null;

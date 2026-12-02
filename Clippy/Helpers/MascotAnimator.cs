@@ -25,6 +25,7 @@ namespace Clippy.Helpers
         private readonly bool hasSystemEvent;
         private Storyboard? current;
         private bool active = true, hovered, disposed;
+        private bool thinking;
 
         public MascotAnimator(Image image, FrameworkElement button, Func<bool> enabled)
         {
@@ -55,7 +56,22 @@ namespace Clippy.Helpers
             if (disposed) return;
             StopAndReset();
             if (!CanAnimate) return;
-            if (hovered) Transition(true); else StartIdle();
+            if (thinking)
+            {
+                var storyboard = new Storyboard { RepeatBehavior = RepeatBehavior.Forever };
+                AddFrames(storyboard, "Rotation", new[] { (0d, 0d), (0.45, -1.5), (1.1, 0d), (1.8, 0d) });
+                AddFrames(storyboard, "TranslateY", new[] { (0d, 0d), (0.45, -2d), (1.1, 0d), (1.8, 0d) });
+                current = storyboard;
+                storyboard.Begin();
+            }
+            else if (hovered) Transition(true); else StartIdle();
+        }
+
+        public void SetThinking(bool value)
+        {
+            if (thinking == value) return;
+            thinking = value;
+            Refresh();
         }
 
         private void StartIdle()
@@ -83,6 +99,7 @@ namespace Clippy.Helpers
 
         private void Transition(bool hover)
         {
+            if (thinking) return;
             if (!CanAnimate) { StopAndReset(); return; }
             var rotation = transform.Rotation;
             var y = transform.TranslateY;
