@@ -34,7 +34,9 @@ namespace Clippy.Core.Services
             Status = "";
         }
 
-        public async Task StartAsync()
+        public Task StartAsync() => StartAsync(null);
+
+        public async Task StartAsync(Action<string>? destination)
         {
             if (!settings.VoiceInputEnabled || IsBusy) return;
             var endpoint = settings.SpeechServerUrl;
@@ -58,7 +60,8 @@ namespace Clippy.Core.Services
                 cancellation.Token.ThrowIfCancellationRequested();
                 if (!settings.VoiceInputEnabled || settings.SpeechServerUrl != endpoint || settings.SpeechModel != model) return;
                 if (string.IsNullOrWhiteSpace(text)) { Status = "Речь не распознана. Попробуйте ещё раз."; return; }
-                Transcribed?.Invoke(text);
+                if (destination != null) destination(text);
+                else Transcribed?.Invoke(text);
                 Status = "Текст добавлен в поле ввода. Проверьте его перед отправкой.";
             }
             catch (Exception) when (cancellation.IsCancellationRequested) { Status = ""; }

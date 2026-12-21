@@ -98,6 +98,7 @@ namespace Clippy
         protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {
             ShowClippy();
+            _ = Agents.LoadAsync();
         }
 
         public void ShowClippy()
@@ -112,6 +113,19 @@ namespace Clippy
             m_window.Show();
             m_window.SetForegroundWindow();
             m_window.OpenChatAndFocus();
+        }
+
+        internal Agents.AgentManager Agents { get; } = new();
+        private Window agentsWindow;
+
+        internal void OpenAgents()
+        {
+            if (agentsWindow == null)
+            {
+                agentsWindow = new Clippy.Agents.Dashboard(Agents);
+                agentsWindow.Closed += (_, _) => agentsWindow = null;
+            }
+            agentsWindow.Activate();
         }
 
         public void OpenSettings()
@@ -136,7 +150,7 @@ namespace Clippy
             Services.GetRequiredService<ScreenAdviceController>().Reset();
             Services.GetRequiredService<ClippyViewModel>().SendPromptCommand.Cancel();
             m_window?.DisposeTray();
-            try { await ((McpToolService)Services.GetRequiredService<IToolService>()).DisposeAsync(); }
+            try { await Agents.DisposeAsync(); await ((McpToolService)Services.GetRequiredService<IToolService>()).DisposeAsync(); }
             finally { Application.Current.Exit(); }
         }
 

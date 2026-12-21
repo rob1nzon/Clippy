@@ -38,6 +38,7 @@ namespace Clippy
         private ScreenAdviceController Advice = App.Current.Services.GetRequiredService<ScreenAdviceController>();
         private readonly StartupService startup = new();
         private bool startupReady;
+        private void Agents_Click(object sender, RoutedEventArgs e) => App.Current.OpenAgents();
 
         private void StartupToggle_Toggled(object sender, RoutedEventArgs e)
         {

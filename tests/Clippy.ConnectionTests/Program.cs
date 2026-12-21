@@ -183,6 +183,7 @@ await Throws<InvalidOperationException>(() => mcp.CallToolAsync("echo", "{}"), "
 Console.WriteLine("All MCP checks passed.");
 await ScreenAdviceChecks.Run(Assert);
 await AttachmentChecks.Run(Assert);
+await AgentChecks.Run(Assert);
 await VoiceChecks.Run(Assert);
 await PromptChecks.Run(Assert);
 MotionChecks.Run(Assert);

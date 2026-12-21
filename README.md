@@ -17,6 +17,10 @@ Clippy can be pinned to the screen for quick access to chat or just be left for 
 </div>
 
 
+## Agents
+
+Open **Settings → Agents** to connect local Codex, OpenCode, JCode, or Codex over SSH. Review requests from the mascot, dictate rejection comments with GigaAM, or send questions from your own tools through the optional loopback API. See [setup, limitations and API examples](docs/agents.md).
+
 # Preview ✨
 
 <p align="center">

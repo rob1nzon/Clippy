@@ -102,7 +102,10 @@
                     </TransitionCollection>
                 </ListView.ItemContainerTransitions>
             </ListView>
-            <Border x:Name="AdviceBubble" Grid.Row="1" Visibility="Collapsed" MaxWidth="356" Margin="0,0,0,8"
+            <StackPanel Grid.Row="1">
+            <Button x:Name="AgentAlert" Click="Agents_Click" Visibility="Collapsed" HorizontalAlignment="Right"
+                    Margin="0,0,0,6" MaxWidth="350"/>
+            <Border x:Name="AdviceBubble" Visibility="Collapsed" MaxWidth="356" Margin="0,0,0,8"
                     HorizontalAlignment="Right" Background="{ThemeResource LayerFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource MicaBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12">
                 <Grid ColumnSpacing="8">
@@ -118,6 +121,7 @@
                             Padding="4,0" ToolTipService.ToolTip="Dismiss advice"/>
                 </Grid>
             </Border>
+            </StackPanel>
             <Grid Grid.Row="2">
                 <ToggleButton x:Name="ClippyButton" IsChecked="{x:Bind Clippy.IsClippyEnabled, Mode=TwoWay}" Style="{StaticResource AnimatedClippyToggleButton}" Padding="0" HorizontalAlignment="Right">
                     <ToggleButton.ContextFlyout>
@@ -147,6 +151,7 @@
                                     <icons:FluentIconElement Symbol="EyeHide20"/>
                                 </MenuFlyoutItem.Icon>
                             </MenuFlyoutItem>
+                            <MenuFlyoutItem Text="Agents" Click="Agents_Click"/>
                             <MenuFlyoutItem Text="Settings" Click="Settings_Click">
                                 <MenuFlyoutItem.Icon>
                                     <icons:FluentIconElement Symbol="Settings20"/>

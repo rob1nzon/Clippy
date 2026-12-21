@@ -70,6 +70,11 @@ internal static class VoiceChecks
         settings.SpeechServerUrl = "http://other-server/custom";
         voice.StopRecording(); await changedEndpoint;
         assert(uploads == 1, "endpoint change prevents upload to a new destination");
+        var comment = "";
+        var dictation = voice.StartAsync(text => comment = text);
+        voice.StopRecording();
+        await dictation;
+        assert(comment == "Новый текст" && inserted == "", "agent dictation stays out of the chat draft");
         var late = new TaskCompletionSource<string>();
         var lateRecorder = new FakeRecorder(wav);
         var lateVoice = new VoiceInputController(settings, lateRecorder, (_, _) => late.Task);

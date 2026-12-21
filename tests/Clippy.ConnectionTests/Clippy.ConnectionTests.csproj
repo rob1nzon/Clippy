@@ -14,4 +14,8 @@
     <Compile Include="../../Clippy/Services/StartupService.cs" Link="StartupService.cs" />
     <PackageReference Include="NAudio.WinMM" Version="2.2.1" />
   </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Compile Include="../../Clippy/Agents/Agent*.cs" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

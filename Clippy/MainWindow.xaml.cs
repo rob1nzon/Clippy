@@ -100,6 +100,7 @@ namespace Clippy
 			if (Clippy.IsPinned) Pin();
 			else Unpin();
             Clippy.PropertyChanged += ClippyChanged;
+            App.Current.Agents.Changed += AgentsChanged;
             advice.PropertyChanged += AdviceChanged;
             voice.PropertyChanged += VoiceChanged;
             voice.Transcribed += VoiceTranscribed;
@@ -128,6 +129,8 @@ namespace Clippy
             Closed += (_, _) =>
             {
                 isClosed = true;
+                App.Current.Agents.Changed -= AgentsChanged;
+                if (!App.Current.IsExiting) _ = App.Current.Agents.DisposeAsync();
                 mascotAnimation.Dispose();
                 screenshotCapture?.Cancel();
                 voice.Cancel();
@@ -407,12 +410,23 @@ namespace Clippy
             var work = display.WorkArea;
             var scale = this.GetDpiForWindow() / 96d;
             var bounds = CornerPlacement.Calculate(work.X, work.Y, work.Width, work.Height, scale,
-                Clippy.IsClippyEnabled || AdviceBubble.Visibility == Visibility.Visible ? Math.Max(380, Settings.ClippySize + 24) : Settings.ClippySize + 24,
-                Clippy.IsClippyEnabled ? 1000 : Settings.ClippySize + 16 + (AdviceBubble.Visibility == Visibility.Visible ? 148 : 0));
+                Clippy.IsClippyEnabled || AgentAlert.Visibility == Visibility.Visible || AdviceBubble.Visibility == Visibility.Visible ? Math.Max(380, Settings.ClippySize + 24) : Settings.ClippySize + 24,
+                Clippy.IsClippyEnabled ? 1000 : Settings.ClippySize + 16 + (AgentAlert.Visibility == Visibility.Visible ? 48 : 0) + (AdviceBubble.Visibility == Visibility.Visible ? 148 : 0));
             AppWindow.MoveAndResize(new RectInt32(bounds.X, bounds.Y, bounds.Width, bounds.Height), display);
             Content.MaxHeight = bounds.Height / scale;
             DispatcherQueue.TryEnqueue(UpdateInputRegion);
         }
+
+        private void Agents_Click(object sender, RoutedEventArgs e) => App.Current.OpenAgents();
+
+        private void AgentsChanged() => DispatcherQueue.TryEnqueue(() =>
+        {
+            if (isClosed) return;
+            var queue = App.Current.Agents.Items.Where(x => x.Pending != null).ToArray();
+            AgentAlert.Visibility = queue.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            if (queue.Length > 0) AgentAlert.Content = $"Agents · {queue.Length} ждут ответа · {queue[0].Source}";
+            PositionInCorner();
+        });
 
         private void Settings_Click(object sender, RoutedEventArgs e)
         {
@@ -447,6 +461,7 @@ namespace Clippy
                 areas.Add(new WindowInputRegion.PixelArea(x, y, (int)Math.Ceiling(right * scale) - x, (int)Math.Ceiling(bottom * scale) - y));
             }
             AddArea(VisualBounds(ClippyButton), MascotMotion.HitPadding);
+            if (AgentAlert.Visibility == Visibility.Visible) AddArea(VisualBounds(AgentAlert), 4);
             if (AdviceBubble.Visibility == Visibility.Visible) AddArea(VisualBounds(AdviceBubble), 4);
             if (Clippy.IsClippyEnabled)
             {
