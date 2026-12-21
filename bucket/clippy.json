@@ -1,12 +1,12 @@
 {
-  "version": "0.7.2",
+  "version": "0.8.0",
   "description": "Clippy desktop assistant with LAN models, MCP tools, screenshots and GigaAM voice input",
   "homepage": "https://github.com/rob1nzon/Clippy",
   "license": "MIT",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/rob1nzon/Clippy/releases/download/v0.7.2/Clippy-win-x64.zip",
-      "hash": "cde2dd4a8f48af97c3b591dfe6303c231142b659bc20470efb237ca359aaae44"
+      "url": "https://github.com/rob1nzon/Clippy/releases/download/v0.8.0/Clippy-win-x64.zip",
+      "hash": "2793e31b56170b7d52f7967e19e7c111a849cc2f9ff6dad29b9003b908c571a4"
     }
   },
   "extract_dir": "Clippy-win-x64",
