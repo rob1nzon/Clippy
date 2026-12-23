@@ -103,24 +103,72 @@
                 </ListView.ItemContainerTransitions>
             </ListView>
             <StackPanel Grid.Row="1">
-            <Button x:Name="AgentAlert" Click="Agents_Click" Visibility="Collapsed" HorizontalAlignment="Right"
-                    Margin="0,0,0,6" MaxWidth="350"/>
-            <Border x:Name="AdviceBubble" Visibility="Collapsed" MaxWidth="356" Margin="0,0,0,8"
-                    HorizontalAlignment="Right" Background="{ThemeResource LayerFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource MicaBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12">
-                <Grid ColumnSpacing="8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="auto"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="4">
-                        <TextBlock Text="Совет Скрепки · снимки включены" FontSize="11" Opacity="0.7"/>
-                        <TextBlock x:Name="AdviceText" TextWrapping="Wrap" MaxLines="4" TextTrimming="CharacterEllipsis"/>
+                <Border x:Name="AdviceBubble" Visibility="Collapsed" MaxWidth="356" Margin="0,0,0,8"
+                        HorizontalAlignment="Right" Background="{ThemeResource LayerFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource MicaBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Совет Скрепки · снимки включены" FontSize="11" Opacity="0.7"/>
+                            <TextBlock x:Name="AdviceText" TextWrapping="Wrap" MaxLines="4" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="×" Click="DismissAdvice_Click" VerticalAlignment="Top"
+                                Padding="4,0" ToolTipService.ToolTip="Dismiss advice"/>
+                    </Grid>
+                </Border>
+                <StackPanel x:Name="AgentAlert" Visibility="Collapsed" HorizontalAlignment="Right" Width="350" Spacing="4">
+                    <Button x:Name="AgentCollapsed" Visibility="Collapsed" HorizontalAlignment="Right" Click="Agents_Click"/>
+                    <StackPanel x:Name="AgentBubble">
+                        <ToolkitControls:DropShadowPanel BlurRadius="16" ShadowOpacity="0.43" IsMasked="True" CornerRadius="8" Color="Black">
+                            <Grid Background="{ThemeResource MicaBrush}" CornerRadius="8" BorderBrush="{ThemeResource MicaBorderBrush}" BorderThickness="0,1,0,0">
+                                <ScrollViewer x:Name="AgentScroll" MaxHeight="390" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel Padding="12" Spacing="8">
+                                        <Grid ColumnSpacing="6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock x:Name="AgentTitle" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                            <Button x:Name="AgentNext" Grid.Column="1" Padding="8,3" Click="NextAgent_Click" ToolTipService.ToolTip="Следующий запрос"/>
+                                            <Button Grid.Column="2" Content="×" Padding="8,3" Click="CollapseAgent_Click" ToolTipService.ToolTip="Свернуть без ответа"/>
+                                        </Grid>
+                                        <StackPanel x:Name="AgentSessions" Spacing="10" Visibility="Collapsed"/>
+                                        <StackPanel x:Name="AgentRequest" Spacing="8">
+                                            <TextBlock x:Name="AgentLocation" FontSize="12" Opacity="0.8" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+                                            <Border Background="{ThemeResource LayerFillColorDefaultBrush}" CornerRadius="6" Padding="9">
+                                                <ScrollViewer x:Name="AgentDetails" MaxHeight="148" HorizontalScrollBarVisibility="Disabled">
+                                                    <TextBlock x:Name="AgentText" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+                                                </ScrollViewer>
+                                            </Border>
+                                            <TextBlock x:Name="AgentWarning" FontSize="12" TextWrapping="Wrap" Text="JCode · пропуск и тайм-аут не блокируют инструмент."/>
+                                            <Grid ColumnSpacing="4">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox x:Name="AgentDraft" Style="{ThemeResource GlowTextBox}" TextWrapping="Wrap" MaxHeight="84" MaxLength="1000" AcceptsReturn="True"/>
+                                                <Button Grid.Column="1" x:Name="AgentMic" Click="AgentMic_Click" Style="{ThemeResource ToolbarButton}" ToolTipService.ToolTip="Продиктовать комментарий">
+                                                    <icons:FluentSymbolIcon x:Name="AgentMicIcon" Symbol="MicOn20"/>
+                                                </Button>
+                                            </Grid>
+                                            <TextBlock x:Name="AgentInfo" FontSize="12" TextWrapping="Wrap" Visibility="Collapsed"/>
+                                            <StackPanel x:Name="AgentActions" Orientation="Horizontal" Spacing="6">
+                                                <Button x:Name="AgentAllow" Content="Разрешить" Click="AgentReply_Click" Padding="9,5" Style="{ThemeResource AccentButtonStyle}"/>
+                                                <Button x:Name="AgentDeny" Content="Отклонить" Click="AgentReply_Click" Padding="9,5"/>
+                                                <Button Content="Пропустить" Click="AgentReply_Click" Padding="9,5"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </Grid>
+                        </ToolkitControls:DropShadowPanel>
+                        <controls:MessageTriangle HorizontalAlignment="Right" Margin="0,-1,48,0"/>
                     </StackPanel>
-                    <Button Grid.Column="1" Content="×" Click="DismissAdvice_Click" VerticalAlignment="Top"
-                            Padding="4,0" ToolTipService.ToolTip="Dismiss advice"/>
-                </Grid>
-            </Border>
+                </StackPanel>
             </StackPanel>
             <Grid Grid.Row="2">
                 <ToggleButton x:Name="ClippyButton" IsChecked="{x:Bind Clippy.IsClippyEnabled, Mode=TwoWay}" Style="{StaticResource AnimatedClippyToggleButton}" Padding="0" HorizontalAlignment="Right">

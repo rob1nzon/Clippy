@@ -47,7 +47,6 @@
         <ScrollViewer x:Name="SettingsPanel" Margin="0, 48, 0, 0">
             <Grid>
                 <StackPanel x:Name="SettingsGrid" HorizontalAlignment="Stretch" VerticalAlignment="Top" Margin="100, 50, 300, 100">
-                    <Button Content="Agents · Codex, OpenCode, JCode, SSH и API" Click="Agents_Click" Margin="4,0,4,12"/>
                     <StackPanel Margin="4, 4, 4, 24" Spacing="8" Orientation="Horizontal">
                         <TextBlock FontSize="24" FontWeight="SemiBold">Clippy by FireCube</TextBlock>
                         <TextBlock FontSize="20" Opacity="0.7" FontWeight="SemiBold" VerticalAlignment="Bottom"> - 1.0</TextBlock>

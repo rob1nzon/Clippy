@@ -116,18 +116,6 @@ namespace Clippy
         }
 
         internal Agents.AgentManager Agents { get; } = new();
-        private Window agentsWindow;
-
-        internal void OpenAgents()
-        {
-            if (agentsWindow == null)
-            {
-                agentsWindow = new Clippy.Agents.Dashboard(Agents);
-                agentsWindow.Closed += (_, _) => agentsWindow = null;
-            }
-            agentsWindow.Activate();
-        }
-
         public void OpenSettings()
 		{
 			if (s_window is null)

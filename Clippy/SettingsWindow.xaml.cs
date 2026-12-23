@@ -38,7 +38,6 @@ namespace Clippy
         private ScreenAdviceController Advice = App.Current.Services.GetRequiredService<ScreenAdviceController>();
         private readonly StartupService startup = new();
         private bool startupReady;
-        private void Agents_Click(object sender, RoutedEventArgs e) => App.Current.OpenAgents();
 
         private void StartupToggle_Toggled(object sender, RoutedEventArgs e)
         {
@@ -134,6 +133,9 @@ namespace Clippy
         public SettingsWindow()
         {
             this.InitializeComponent();
+            var connections = new Agents.ConnectionOptions(App.Current.Agents);
+            SettingsGrid.Children.Insert(0, connections.View);
+            Closed += (_, _) => connections.Dispose();
             AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "Clippy", "Clippy.ico"));
             this.ExtendsContentIntoTitleBar = true;
             SetTitleBar(AppTitleBar);

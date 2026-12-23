@@ -8,6 +8,23 @@ internal static class AgentChecks
 {
     internal static async Task Run(Action<bool,string> check)
     {
+        var queue = new AgentQueue();
+        var a = new AgentItem("Codex", new("A", "approval", "first"), DateTime.Now, new());
+        var b = new AgentItem("API", new("B", "question", "second"), DateTime.Now, new());
+        check(queue.Update([a], false, "") && queue.Current == a, "first request opens inline");
+        queue.Minimized = true;
+        check(!queue.Update([b,a], false, "draft") && queue.Minimized && queue.Count == 2,
+            "incoming requests do not steal the active draft or expand a minimized bubble");
+        check(queue.Update([b,a], true, "draft") && queue.Current == b && queue.Draft == "",
+            "next request gets a separate draft");
+        check(queue.Update([b,a], true, "ответ") && queue.Current == a && queue.Draft == "draft",
+            "returning to a request restores its draft");
+        a.Pending!.SetResult(new("deny"));
+        check(queue.Update([b,a], false, "") && queue.Current == b && queue.Draft == "ответ" && !queue.Minimized,
+            "closed request advances to next bubble");
+        check(queue.Update([], false, "") && queue.Current == null && queue.Draft == "",
+            "expired requests clear bubble and draft");
+
         var key = new string('a',64);
         var secret = new string('b',64);
         await using var hub = new AgentHub(new() { [key + secret] = "Codex", [secret] = "API" }, 0);

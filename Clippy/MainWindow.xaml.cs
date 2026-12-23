@@ -100,6 +100,7 @@ namespace Clippy
 			if (Clippy.IsPinned) Pin();
 			else Unpin();
             Clippy.PropertyChanged += ClippyChanged;
+            ChatInputPanel.SizeChanged += (_, _) => { if (!isClosed && AgentAlert.Visibility == Visibility.Visible) PositionInCorner(); };
             App.Current.Agents.Changed += AgentsChanged;
             advice.PropertyChanged += AdviceChanged;
             voice.PropertyChanged += VoiceChanged;
@@ -190,6 +191,11 @@ namespace Clippy
         {
             if (e.PropertyName == nameof(voice.IsBusy)) Clippy.IsVoiceInputBusy = voice.IsBusy;
             if (isClosed) return;
+            if (agentRecording != null)
+            {
+                if (agentRecording == requests.Current) AgentFeedback(voice.Status);
+                return;
+            }
             VoiceStatusPanel.Visibility = string.IsNullOrEmpty(voice.Status) ? Visibility.Collapsed : Visibility.Visible;
             VoiceInputIcon.Symbol = voice.IsRecording ? CubeKit.UI.Icons.FluentSymbol.Stop20 : CubeKit.UI.Icons.FluentSymbol.MicOn20;
         }
@@ -204,6 +210,7 @@ namespace Clippy
 
         private async void VoiceInput_Click(object sender, RoutedEventArgs e)
         {
+            if (agentRecording != null) return;
             if (voice.IsRecording) { voice.StopRecording(); return; }
             if (!Settings.VoiceInputEnabled || !CanUseVoice(Clippy.SendPromptCommand.IsRunning, Clippy.IsCapturingScreenshot, advice.IsRunning, voice.IsBusy, voice.IsRecording)) return;
             advice.Reset();
@@ -217,7 +224,7 @@ namespace Clippy
 
         private void FocusPrompt() => DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
         {
-            if (!isClosed && !App.Current.IsExiting && Clippy.IsClippyEnabled && !toolDialogOpen && !contextMenuOpen)
+            if (!isClosed && !App.Current.IsExiting && Clippy.IsClippyEnabled && !toolDialogOpen && !contextMenuOpen && AgentDraft.FocusState == FocusState.Unfocused)
                 PromptBox.Focus(FocusState.Programmatic);
         });
 
@@ -310,7 +317,7 @@ namespace Clippy
             // once the actual state changed, otherwise the collapsed UI leaves a large HWND.
             if (e.PropertyName == nameof(Clippy.IsClippyEnabled))
             {
-                if (!Clippy.IsClippyEnabled) voice.Cancel();
+                if (!Clippy.IsClippyEnabled && agentRecording == null) voice.Cancel();
                 PositionInCorner();
                 if (Clippy.IsClippyEnabled) FocusPrompt();
             }
@@ -409,24 +416,18 @@ namespace Clippy
             var display = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Nearest);
             var work = display.WorkArea;
             var scale = this.GetDpiForWindow() / 96d;
+            var agentVisible = AgentAlert.Visibility == Visibility.Visible;
+            var expanded = agentVisible && AgentBubble.Visibility == Visibility.Visible;
+            var adviceHeight = AdviceBubble.Visibility == Visibility.Visible ? 148 : 0;
+            AgentScroll.MaxHeight = Math.Clamp(work.Height / scale - Settings.ClippySize - 36 - adviceHeight
+                - (Clippy.IsClippyEnabled ? ChatInputPanel.ActualHeight : 0), 110, 390);
             var bounds = CornerPlacement.Calculate(work.X, work.Y, work.Width, work.Height, scale,
-                Clippy.IsClippyEnabled || AgentAlert.Visibility == Visibility.Visible || AdviceBubble.Visibility == Visibility.Visible ? Math.Max(380, Settings.ClippySize + 24) : Settings.ClippySize + 24,
-                Clippy.IsClippyEnabled ? 1000 : Settings.ClippySize + 16 + (AgentAlert.Visibility == Visibility.Visible ? 48 : 0) + (AdviceBubble.Visibility == Visibility.Visible ? 148 : 0));
+                Clippy.IsClippyEnabled || agentVisible || adviceHeight > 0 ? Math.Max(380, Settings.ClippySize + 24) : Settings.ClippySize + 24,
+                Clippy.IsClippyEnabled ? 1000 : Settings.ClippySize + 16 + (expanded ? AgentScroll.MaxHeight + 20 : agentVisible ? 48 : 0) + adviceHeight);
             AppWindow.MoveAndResize(new RectInt32(bounds.X, bounds.Y, bounds.Width, bounds.Height), display);
             Content.MaxHeight = bounds.Height / scale;
             DispatcherQueue.TryEnqueue(UpdateInputRegion);
         }
-
-        private void Agents_Click(object sender, RoutedEventArgs e) => App.Current.OpenAgents();
-
-        private void AgentsChanged() => DispatcherQueue.TryEnqueue(() =>
-        {
-            if (isClosed) return;
-            var queue = App.Current.Agents.Items.Where(x => x.Pending != null).ToArray();
-            AgentAlert.Visibility = queue.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-            if (queue.Length > 0) AgentAlert.Content = $"Agents · {queue.Length} ждут ответа · {queue[0].Source}";
-            PositionInCorner();
-        });
 
         private void Settings_Click(object sender, RoutedEventArgs e)
         {
@@ -461,7 +462,7 @@ namespace Clippy
                 areas.Add(new WindowInputRegion.PixelArea(x, y, (int)Math.Ceiling(right * scale) - x, (int)Math.Ceiling(bottom * scale) - y));
             }
             AddArea(VisualBounds(ClippyButton), MascotMotion.HitPadding);
-            if (AgentAlert.Visibility == Visibility.Visible) AddArea(VisualBounds(AgentAlert), 4);
+            if (AgentAlert.Visibility == Visibility.Visible) AddArea(VisualBounds(AgentBubble.Visibility == Visibility.Visible ? AgentBubble : AgentCollapsed), 4);
             if (AdviceBubble.Visibility == Visibility.Visible) AddArea(VisualBounds(AdviceBubble), 4);
             if (Clippy.IsClippyEnabled)
             {
