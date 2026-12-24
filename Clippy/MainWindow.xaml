@@ -139,11 +139,17 @@
                                         <StackPanel x:Name="AgentSessions" Spacing="10" Visibility="Collapsed"/>
                                         <StackPanel x:Name="AgentRequest" Spacing="8">
                                             <TextBlock x:Name="AgentLocation" FontSize="12" Opacity="0.8" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
-                                            <Border Background="{ThemeResource LayerFillColorDefaultBrush}" CornerRadius="6" Padding="9">
-                                                <ScrollViewer x:Name="AgentDetails" MaxHeight="148" HorizontalScrollBarVisibility="Disabled">
-                                                    <TextBlock x:Name="AgentText" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
-                                                </ScrollViewer>
-                                            </Border>
+                                            <ScrollViewer x:Name="AgentDetails" MaxHeight="180" HorizontalScrollBarVisibility="Disabled">
+                                                <StackPanel Spacing="6">
+                                                    <TextBlock x:Name="AgentText" FontSize="15" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+                                                    <Border x:Name="AgentActionBox" Background="{ThemeResource LayerFillColorDefaultBrush}" CornerRadius="6" Padding="9">
+                                                        <TextBlock x:Name="AgentCommand" FontFamily="Consolas" FontSize="13" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+                                                    </Border>
+                                                    <Expander x:Name="AgentRaw" Header="Подробности" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                                                        <TextBlock x:Name="AgentJson" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+                                                    </Expander>
+                                                </StackPanel>
+                                            </ScrollViewer>
                                             <TextBlock x:Name="AgentWarning" FontSize="12" TextWrapping="Wrap" Text="JCode · пропуск и тайм-аут не блокируют инструмент."/>
                                             <Grid ColumnSpacing="4">
                                                 <Grid.ColumnDefinitions>

@@ -8,6 +8,17 @@ internal static class AgentChecks
 {
     internal static async Task Run(Action<bool,string> check)
     {
+        var bash = "Bash\r\n" + """{"description":"Собрать проект","command":"dotnet build","extra":1}""";
+        check(AgentPreview.Parse(bash) == new AgentPreview("Собрать проект", "Bash\ndotnet build", bash),
+            "tool description keeps command visible and preserves original details");
+        var open = AgentPreview.Parse("""{"permission":"bash","metadata":{"description":"Проверить","command":"git status"}}""");
+        check(open.Description == "Проверить" && open.Action == "bash\ngit status", "OpenCode metadata preview");
+        check(AgentPreview.Parse("""{"tool_input":{"description":"Открыть","file_path":"README.md"}}""").Action == "README.md",
+            "nested tool input shows target file");
+        check(AgentPreview.Parse("""{"permission":"read","patterns":["a","b"]}""").Action == "read\na\nb",
+            "permission patterns remain visible without a description");
+        foreach (var sample in new[] { "Вопрос", "Bash\n{bad", """{"description":null,"other":2}""" })
+            check(AgentPreview.Parse(sample) == new AgentPreview(sample, "", ""), "unknown or malformed input stays readable");
         var queue = new AgentQueue();
         var a = new AgentItem("Codex", new("A", "approval", "first"), DateTime.Now, new());
         var b = new AgentItem("API", new("B", "question", "second"), DateTime.Now, new());

@@ -48,13 +48,20 @@ public sealed partial class MainWindow
             AgentDetails.ChangeView(null, 0, null, true);
             AgentScroll.ChangeView(null, 0, null, true);
             AgentActions.Visibility = Visibility.Visible;
-            if (next == null) AgentText.Text = AgentLocation.Text = "";
+            AgentRaw.IsExpanded = false;
+            if (next == null) AgentJson.Text = AgentCommand.Text = AgentText.Text = AgentLocation.Text = "";
             else
             {
                 var data = next.Data;
                 var question = data.State == "question";
                 AgentLocation.Text = string.Join("\n", new[] { data.Directory, data.Session }.Where(x => !string.IsNullOrEmpty(x)));
-                AgentText.Text = data.Text;
+                var preview = AgentPreview.Parse(data.Text);
+                AgentText.Text = preview.Description;
+                AgentText.Visibility = BtoV(preview.Description.Length > 0);
+                AgentCommand.Text = preview.Action;
+                AgentActionBox.Visibility = BtoV(preview.Action.Length > 0);
+                AgentJson.Text = preview.Details;
+                AgentRaw.Visibility = BtoV(preview.Details.Length > 0);
                 AgentWarning.Visibility = BtoV(next.Source == "JCode");
                 AgentDraft.PlaceholderText = question ? "Ответ" : "Комментарий при отказе";
                 AgentAllow.Content = question ? "Отправить" : "Разрешить";
